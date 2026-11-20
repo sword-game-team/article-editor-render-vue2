@@ -2,7 +2,7 @@
 
 面向 Vue 2.7 的 Article Content Protocol 渲染组件。组件接收协议定义的 ProseMirror JSON，通过 Vue 2 VNode 安全渲染，不使用 `v-html`。
 
-该项目与 Vue 3 版本保持相同的协议类型、运行时校验、节点能力、URL 安全策略、articleButton resolver 和样式变量，仅将组件实现与工具链切换为 Vue 2.7。
+组件接受 v1 + Extensions 文章，包括应用与游戏卡片。宿主可以用 Vue 2 的 props 和事件配置详情地址、接管跳转。
 
 ## 特性
 
@@ -403,6 +403,36 @@ function handleArticleButtonClick(payload: ArticleButtonClickPayload): void {
 }
 ```
 
+## 应用与游戏卡片
+
+`appGameCard` 使用文章中保存的条目快照。每张卡片从 `attrs.labels.rating`、`version`、`developer` 读取三项标签，从 `attrs.item` 的同名字段读取对应的值。某个标签缺省时，依次使用宿主的 `appGameCardLabels` 和协议默认值 `Rating`、`Version`、`Developer`。展示图优先使用 `attrs.displayImage`，其次使用 `item.banner` 按英文逗号分隔后的首个非空地址。[卡片 JSON 示例](examples/app-game-card.json)
+
+通过 `:resolve-app-game-link` 传入同步函数。它在渲染时接收只读快照 `item` 和类型 `kind`，返回完整详情地址。有效地址会显示绿色 **View App** 或 **View Game** 按钮。省略回调、返回空值或卡片尚未选择条目时，详情按钮隐藏。
+
+```vue
+<template>
+  <article>
+    <ArticleContentRenderer :document="article" :resolve-app-game-link="resolveAppGameLink" />
+  </article>
+</template>
+
+<script>
+import ArticleContentRenderer from 'article-content-renderer-vue2'
+import 'article-content-renderer-vue2/style.css'
+
+export default {
+  components: { ArticleContentRenderer },
+  props: { article: { type: Object, required: true } },
+  methods: {
+    resolveAppGameLink(item, kind) {
+      const section = kind === 'app' ? 'apps' : 'games'
+      return `/${section}/${encodeURIComponent(String(item.id))}`
+    },
+  },
+}
+</script>
+```
+
 ## resourceQuestion：描述与底部文本
 
 资源问题统一使用 `<div class="acp-resource-question" role="group">` 容器，按“图片（可选）→ 标题 → 描述 → 选项 → 底部文本（可选）”的顺序渲染。描述读取文章 JSON 中的 `resourceQuestion.attrs.description`，有内容时显示在标题下方；保留换行并按纯文本展示。
@@ -676,6 +706,8 @@ type OnAnchorNavigate = (
 | `imageBaseUrl` | `string` | `"https://www.doitme.link/"` | 替换文档图片的默认地址前缀 |
 | `resolveArticleButtonLink` | `ResolveArticleButtonLink` | `undefined` | 为 text/button 生成完整链接；link 类型不调用 |
 | `resolveCustomLink` | `ResolveCustomLink` | `undefined` | 仅为 `type: "custom"` 的 link mark 生成完整安全链接 |
+| `resolveAppGameLink` | `AppGameLinkResolver` | `undefined` | 根据条目快照和 `app` / `game` 类型生成卡片详情地址 |
+| `appGameCardLabels` | `AppGameCardLabels` | `undefined` | 卡片未指定某个标签时使用的宿主文案 |
 
 ## Events
 
@@ -759,6 +791,10 @@ interface ArticleButtonClickPayload {
 
 三种样式都会在原生跳转前同步触发事件。调用 `payload.event.preventDefault()` 可以由 Vue Router 3 接管跳转。
 
+### app-game-click
+
+点击卡片的详情按钮时，`@app-game-click` 同步收到 `{ item, kind, href, event }`。需要用 Vue Router 3 打开站内地址时，在监听函数中调用 `event.preventDefault()`，再调用 `this.$router.push(href)`。
+
 ### render-error
 
 ```ts
@@ -782,7 +818,7 @@ interface RenderIssue {
 - 同一张表格的每一行必须具有相同列数。
 - 未知节点、mark、属性和越界值会被报告。
 
-普通链接和 articleButton 允许 `http:`、`https:`、`mailto:`、`tel:`、相对路径和页面锚点。正文 image 节点允许 `http:`、`https:`、`blob:` 和相对路径。资源问题的 `attrs.image` 按其独立协议允许 HTTP(S)、相对路径及指定光栅格式的 Base64 data URL，不接受 `blob:` 或 SVG data URL。危险协议会被拦截。
+普通链接、articleButton 和卡片详情链接允许 `http:`、`https:`、`mailto:`、`tel:`、相对路径和页面锚点。正文 image 节点、卡片图标和展示图允许 `http:`、`https:`、`blob:` 和相对路径。资源问题的 `attrs.image` 按其独立协议允许 HTTP(S)、相对路径及指定光栅格式的 Base64 data URL，不接受 `blob:` 或 SVG data URL。危险协议会被拦截。
 
 ## Vue 2 顶层渲染结构
 
@@ -823,6 +859,8 @@ npm run dev
 ```
 
 默认访问 `http://localhost:5173`。Demo 包含全部主要节点、可编辑 articleButton resolver、严格模式、错误列表和 JSON 查看器。
+
+打开 `/?demo=app-game-card`，在“自定义卡片跳转链接”中编辑函数并点击“应用回调”。点击卡片按钮可查看生成的地址，也可在“传入文章 JSON”中修改单张卡片的标签。要持久更改示例的默认路由，请编辑 [Demo 跳转函数](demo/resolveAppGameLink.js)。
 
 资源问题独立 Demo：`http://localhost:5173/?demo=resource-question`，提供两步解锁、异步允许、拒绝、取消及切换文章演示。
 

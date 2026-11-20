@@ -475,6 +475,44 @@
         "mode": "component",
         "element": "resource-question"
       }
+    },
+    {
+      "type": "appGameCard",
+      "description": "App or game catalog snapshot. Render using the saved item.",
+      "attributes": [
+        {
+          "name": "kind",
+          "type": "string",
+          "required": true,
+          "allowedValues": [
+            "app",
+            "game"
+          ]
+        },
+        {
+          "name": "item",
+          "type": "object",
+          "required": false,
+          "description": "Selected catalog item. Omitted until a selection is made."
+        },
+        {
+          "name": "labels",
+          "type": "object",
+          "required": false,
+          "description": "Per-card label overrides. Each omitted key inherits the host label, then the English default (Rating, Version, Developer)."
+        },
+        {
+          "name": "displayImage",
+          "type": "string",
+          "required": false,
+          "description": "Optional replacement for the first nonempty URL in item.banner (comma-separated)."
+        }
+      ],
+      "render": {
+        "mode": "component",
+        "element": "app-game-card",
+        "action": "Below the item details, render a link when the host resolves a URL from attrs.item and attrs.kind. Resolve at render time. An absent item or URL omits the link."
+      }
     }
   ],
   "marks": [
@@ -657,6 +695,37 @@
             }
           ]
         }
+      },
+      "usedComponents": {
+        "type": "array",
+        "uniqueItems": true,
+        "readOnly": true,
+        "items": {
+          "type": "string",
+          "enum": [
+            "articleButton",
+            "resourceQuestion",
+            "app",
+            "game"
+          ]
+        },
+        "deprecated": true,
+        "description": "Legacy input alias for used_components."
+      },
+      "used_components": {
+        "type": "array",
+        "uniqueItems": true,
+        "readOnly": true,
+        "items": {
+          "type": "string",
+          "enum": [
+            "articleButton",
+            "resourceQuestion",
+            "app",
+            "game"
+          ]
+        },
+        "description": "Derived from content in depth-first, first-appearance order. Each business component ID occurs once. Exports include an empty array when none are used. Older documents may omit this field."
       }
     },
     "definitions": {
@@ -691,6 +760,9 @@
           },
           {
             "$ref": "#/definitions/table"
+          },
+          {
+            "$ref": "#/definitions/appGameCard"
           }
         ]
       },
@@ -1291,6 +1363,105 @@
           }
         ]
       },
+      "appGameCard": {
+        "$id": "urn:article-content-protocol:app-game-card:v1",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "attrs"
+        ],
+        "properties": {
+          "type": {
+            "const": "appGameCard"
+          },
+          "attrs": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "app",
+                  "game"
+                ]
+              },
+              "item": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "name"
+                ],
+                "properties": {
+                  "id": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "\\S"
+                      },
+                      {
+                        "type": "integer"
+                      }
+                    ]
+                  },
+                  "name": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  },
+                  "icon": {
+                    "type": "string"
+                  },
+                  "category": {
+                    "type": "string"
+                  },
+                  "rating": {
+                    "type": [
+                      "number",
+                      "string"
+                    ]
+                  },
+                  "version": {
+                    "type": "string"
+                  },
+                  "developer": {
+                    "type": "string"
+                  },
+                  "banner": {
+                    "type": "string"
+                  }
+                }
+              },
+              "labels": {
+                "type": "object",
+                "description": "Per-card label overrides. Each omitted key inherits the host label, then the English default (Rating, Version, Developer).",
+                "additionalProperties": false,
+                "properties": {
+                  "rating": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  },
+                  "version": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  },
+                  "developer": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  }
+                }
+              },
+              "displayImage": {
+                "type": "string",
+                "pattern": "\\S",
+                "description": "Optional replacement for the first nonempty URL in item.banner (comma-separated)."
+              }
+            }
+          }
+        }
+      },
       "resourceQuestion": {
         "$id": "urn:article-content-protocol:resource-question:v1",
         "type": "object",
@@ -1450,7 +1621,31 @@
     "id": "article-content-v1",
     "version": 1
   },
+  "businessComponents": [
+    {
+      "id": "articleButton",
+      "nodeType": "articleButton"
+    },
+    {
+      "id": "resourceQuestion",
+      "nodeType": "resourceQuestion"
+    },
+    {
+      "id": "app",
+      "nodeType": "appGameCard",
+      "kind": "app"
+    },
+    {
+      "id": "game",
+      "nodeType": "appGameCard",
+      "kind": "game"
+    }
+  ],
   "extensions": [
+    {
+      "id": "used-components",
+      "version": 1
+    },
     {
       "id": "text-formatting",
       "version": 1,
@@ -1474,6 +1669,11 @@
     {
       "id": "paragraph-anchor",
       "version": 1
+    },
+    {
+      "id": "app-game-card",
+      "version": 1,
+      "schemaId": "urn:article-content-protocol:app-game-card:v1"
     }
   ],
   "resourceQuestionRules": {

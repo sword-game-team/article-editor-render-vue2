@@ -15,6 +15,8 @@ Vue 2 版本的协议逻辑应与 Vue 3 版本保持一致；仅 VNode 数据结
 
 ## v1 + Extensions
 
+`appGameCard` 是块级节点，`attrs.kind` 区分 `app` 和 `game`。根节点可以携带 `used_components` 或旧字段 `usedComponents`，旧文档可以省略。标签、条目快照和宿主跳转回调见 [应用与游戏卡片](../README.md#应用与游戏卡片)。
+
 当前下载协议的版本仍为 `1`，在既有 v1 适配器中新增 `textStyle`、`highlight`、段落 `fontSize`、`imageLayout`、`anchorId` 和 `resourceQuestion`。结构先由协议文件内的 `documentSchema` 校验，再执行内容模型和跨节点约束。保留旧版省略默认字段的兼容行为，不修改输入文档。
 
 资源问题按顶层顺序受宿主 `revealedKeys` 控制，点击只通知宿主。定位状态由实例内生命周期组件管理，继续保持 Vue 2 多根输出；使用 `renderer-ready` 获取取消入口。详见 [Vue 2 接入说明](resource-question-vue2.md)。升级验收还需覆盖多边界、同步/异步解锁、取消、切换文章、特殊锚点、多实例及 SSR。

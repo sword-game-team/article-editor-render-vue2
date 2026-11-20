@@ -189,6 +189,47 @@ export interface ArticleButtonLinkNode {
 
 export type ArticleButtonNode = ArticleButtonActionNode | ArticleButtonLinkNode
 
+export type AppGameKind = 'app' | 'game'
+
+export interface AppGameData {
+  id: string | number
+  name: string
+  icon?: string
+  category?: string
+  rating?: number | string
+  version?: string
+  developer?: string
+  banner?: string
+}
+
+export interface AppGameCardLabels {
+  rating?: string
+  version?: string
+  developer?: string
+}
+
+export interface AppGameCardAttrs {
+  kind: AppGameKind
+  item?: AppGameData
+  labels?: AppGameCardLabels
+  displayImage?: string
+}
+
+export interface AppGameCardNode {
+  type: 'appGameCard'
+  attrs: AppGameCardAttrs
+}
+
+/** Runs during render. An empty result omits the detail link. */
+export type AppGameLinkResolver = (item: Readonly<AppGameData>, kind: AppGameKind) => string | null | undefined
+
+export interface AppGameCardClick {
+  item: Readonly<AppGameData>
+  kind: AppGameKind
+  href: string
+  event: MouseEvent
+}
+
 export interface ResourceQuestionOption {
   id: string
   label: string
@@ -271,11 +312,17 @@ export type BlockNode =
   | HorizontalRuleNode
   | ImageNode
   | ArticleButtonNode
+  | AppGameCardNode
   | TableNode
+
+export type BusinessComponentId = 'articleButton' | 'resourceQuestion' | AppGameKind
 
 export interface ArticleDocument {
   type: 'doc'
   content: TopLevelNode[]
+  readonly used_components?: readonly BusinessComponentId[]
+  /** @deprecated Legacy alias for used_components. */
+  readonly usedComponents?: readonly BusinessComponentId[]
 }
 
 export type TopLevelNode = BlockNode | ResourceQuestionNode

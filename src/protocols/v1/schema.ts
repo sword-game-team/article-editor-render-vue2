@@ -1,9 +1,13 @@
 import Ajv from 'ajv'
 import protocol from '../../../protocol/article-content-protocol-v1.json'
-import type { RenderIssue } from '../../types.js'
+import type { AppGameCardNode, RenderIssue } from '../../types.js'
 import { isRecord } from '../../core/resource-question.js'
 
-const validateSchema = new Ajv({ strict: false, allErrors: true }).compile(protocol.documentSchema)
+const ajv = new Ajv({ strict: false, strictNumbers: true, allErrors: true })
+const validateSchema = ajv.compile(protocol.documentSchema)
+export const validateAppGameCard = ajv.compile<AppGameCardNode>({
+  $ref: protocol.documentSchema.definitions.appGameCard.$id,
+})
 
 /** Preserve the renderer's pre-extension defaults without ever changing the input snapshot. */
 function withLegacyDefaults(value: unknown): unknown {

@@ -13,6 +13,8 @@ import type {
 import { replaceImageBaseUrl, sanitizeUrl, secureRel } from '../../core/url.js'
 import { sanitizeResourceQuestionImageUrl } from '../../core/resource-question-image.js'
 import type { RenderContext, ResolvedCustomSlot } from '../types.js'
+import { renderAppGameCard } from './app-game-card.js'
+import { validateAppGameCard } from './schema.js'
 
 type UnknownRecord = Record<string, unknown>
 type RenderedChild = VNode | string
@@ -27,6 +29,7 @@ const BLOCK_TYPES = new Set([
   'horizontalRule',
   'image',
   'articleButton',
+  'appGameCard',
   'table',
 ])
 
@@ -549,6 +552,8 @@ function renderBlock(value: unknown, path: string, context: RenderContext): Rend
     }
     case 'articleButton':
       return renderArticleButton(value, path, context)
+    case 'appGameCard':
+      return validateAppGameCard(value) ? renderAppGameCard(value, path, context) : null
     case 'table': {
       const rows = arrayValue(value.content)
         .map((row, index) => renderTableRow(row, childPath(path, 'content', index), context))

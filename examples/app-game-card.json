@@ -1,0 +1,45 @@
+{
+  "type": "doc",
+  "used_components": ["app", "game"],
+  "content": [
+    {
+      "type": "appGameCard",
+      "attrs": {
+        "kind": "app",
+        "labels": {
+          "rating": "评分",
+          "version": "版本",
+          "developer": "开发者"
+        },
+        "item": {
+          "id": 42,
+          "name": "协议图解",
+          "category": "开发工具",
+          "rating": 4.8,
+          "version": "2.1",
+          "developer": "图解工作室",
+          "banner": " , /demo-image.svg"
+        }
+      }
+    },
+    {
+      "type": "appGameCard",
+      "attrs": {
+        "kind": "game",
+        "item": {
+          "id": "grid-maze",
+          "name": "方格迷阵",
+          "category": "益智解谜",
+          "rating": "4.6",
+          "version": "1.3",
+          "developer": "方格工作室"
+        },
+        "labels": {
+          "rating": "评分",
+          "version": "版本",
+          "developer": "制作团队"
+        }
+      }
+    }
+  ]
+}

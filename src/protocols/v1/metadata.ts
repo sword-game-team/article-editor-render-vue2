@@ -1,3 +1,5 @@
+import protocol from '../../../protocol/article-content-protocol-v1.json'
+
 export const ARTICLE_CONTENT_PROTOCOL_V1 = Object.freeze({
   fileFormat: 'article-content-protocol',
   fileFormatVersion: 1,
@@ -24,7 +26,9 @@ export const ARTICLE_CONTENT_PROTOCOL_V1 = Object.freeze({
     'tableCell',
     'text',
     'resourceQuestion',
+    'appGameCard',
   ]),
   markTypes: Object.freeze(['bold', 'italic', 'strike', 'underline', 'code', 'link', 'textStyle', 'highlight']),
-  extensions: Object.freeze(['text-formatting', 'paragraph-font-size', 'image-layout', 'resource-question', 'paragraph-anchor']),
+  extensions: Object.freeze(protocol.extensions.map(extension => extension.id)),
+  businessComponents: Object.freeze(protocol.businessComponents.map(component => Object.freeze({ ...component }))),
 })

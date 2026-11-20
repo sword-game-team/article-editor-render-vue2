@@ -1,5 +1,5 @@
 import type { RenderIssue, ValidationResult } from '../../types.js'
-import { validateDocumentSchema } from './schema.js'
+import { validateAppGameCard, validateDocumentSchema } from './schema.js'
 import { sanitizeResourceQuestionImageUrl } from '../../core/resource-question-image.js'
 
 type UnknownRecord = Record<string, unknown>
@@ -14,6 +14,7 @@ const BLOCK_TYPES = new Set([
   'horizontalRule',
   'image',
   'articleButton',
+  'appGameCard',
   'table',
 ])
 
@@ -46,7 +47,7 @@ class ProtocolV1Validator {
       return this.result()
     }
 
-    this.checkProperties(document, '', ['type', 'content'], ['type', 'content'])
+    this.checkProperties(document, '', ['type', 'content', 'used_components', 'usedComponents'], ['type', 'content'])
 
     if (document.type !== 'doc') {
       this.add('INVALID_ROOT', '/type', 'The root node type must be "doc".')
@@ -262,6 +263,21 @@ class ProtocolV1Validator {
         break
       case 'articleButton':
         this.validateArticleButton(value, path)
+        break
+      case 'appGameCard':
+        if (!validateAppGameCard(value)) {
+          for (const error of validateAppGameCard.errors ?? []) {
+            const location = path + error.instancePath
+            const message = error.message ?? error.keyword
+            if (error.keyword === 'required') {
+              this.add('MISSING_PROPERTY', childPath(location, error.params.missingProperty), message, type)
+            } else if (error.keyword === 'additionalProperties') {
+              this.add('UNKNOWN_PROPERTY', childPath(location, error.params.additionalProperty), message, type)
+            } else {
+              this.add(error.keyword === 'type' ? 'INVALID_TYPE' : 'INVALID_VALUE', location, message, type)
+            }
+          }
+        }
         break
       case 'table':
         this.validateTable(value, path)

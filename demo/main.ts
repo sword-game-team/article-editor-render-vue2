@@ -4,7 +4,10 @@ import ResourceQuestionDemo from './ResourceQuestionDemo.vue'
 import './demo.css'
 
 Vue.config.productionTip = false
+const demo = new URLSearchParams(window.location.search).get('demo')
 
 new Vue({
-  render: (createElement) => createElement(new URLSearchParams(window.location.search).get('demo') === 'resource-question' ? ResourceQuestionDemo : App),
+  render: (h) => demo === 'resource-question'
+    ? h(ResourceQuestionDemo)
+    : h(App, { props: { cardDemo: demo === 'app-game-card' } }),
 }).$mount('#app')

@@ -15,6 +15,8 @@ import {
 } from '../protocols/registry.js'
 import type { ResolvedCustomSlot } from '../protocols/types.js'
 import type {
+  AppGameCardLabels,
+  AppGameLinkResolver,
   ArticleButtonClickPayload,
   CustomSlot,
   RenderIssue,
@@ -31,6 +33,8 @@ interface ArticleContentRendererProps {
   customSlots: CustomSlot[]
   imageBaseUrl: string
   resourceQuestionFooterText: string
+  appGameCardLabels?: Readonly<AppGameCardLabels>
+  resolveAppGameLink?: AppGameLinkResolver
   resolveArticleButtonLink?: ResolveArticleButtonLink
   resolveCustomLink?: ResolveCustomLink
   revealedKeys: string[]
@@ -163,6 +167,8 @@ const ArticleContentRenderer = {
       type: Function as PropType<ResolveArticleButtonLink>,
       default: undefined,
     },
+    appGameCardLabels: { type: Object as PropType<Readonly<AppGameCardLabels>>, default: undefined },
+    resolveAppGameLink: { type: Function as PropType<AppGameLinkResolver>, default: undefined },
     resolveCustomLink: {
       type: Function as PropType<ResolveCustomLink>,
       default: undefined,
@@ -226,6 +232,9 @@ const ArticleContentRenderer = {
       customSlots: resolveCustomSlots(context),
       imageBaseUrl: props.imageBaseUrl,
       resourceQuestionFooterText: props.resourceQuestionFooterText,
+      appGameCardLabels: props.appGameCardLabels,
+      resolveAppGameLink: props.resolveAppGameLink,
+      emitAppGameClick: (payload) => emitListener(context.listeners['app-game-click'], payload),
       resolveArticleButtonLink: props.resolveArticleButtonLink,
       resolveCustomLink: props.resolveCustomLink,
       emitArticleButtonClick: (payload: ArticleButtonClickPayload) =>

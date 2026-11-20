@@ -1,6 +1,9 @@
 import type { CreateElement, VNode } from 'vue'
 import type { NavigationSession } from '../core/resource-question.js'
 import type {
+  AppGameCardClick,
+  AppGameCardLabels,
+  AppGameLinkResolver,
   ArticleButtonClickPayload,
   RenderIssue,
   ResolveArticleButtonLink,
@@ -13,6 +16,9 @@ export interface RenderContext {
   customSlots: readonly ResolvedCustomSlot[]
   imageBaseUrl: string
   resourceQuestionFooterText: string
+  appGameCardLabels?: Readonly<AppGameCardLabels>
+  resolveAppGameLink?: AppGameLinkResolver
+  emitAppGameClick: (payload: AppGameCardClick) => void
   resolveArticleButtonLink?: ResolveArticleButtonLink
   resolveCustomLink?: ResolveCustomLink
   emitArticleButtonClick: (payload: ArticleButtonClickPayload) => void

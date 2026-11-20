@@ -5,6 +5,21 @@ import ArticleContentRenderer from '../src'
 import { article, question } from './resource-fixtures'
 
 describe('server-side rendering', () => {
+  it('renders nested game cards with a display image override and a resolved link', async () => {
+    const document = { type: 'doc', usedComponents: ['game'], content: [{ type: 'blockquote', content: [{
+      type: 'appGameCard', attrs: {
+        kind: 'game', item: { id: 0, name: 'Maze', banner: '/first.jpg' }, displayImage: '/override.jpg',
+      },
+    }] }] }
+    const app = new Vue({ render: h => h('main', [h(ArticleContentRenderer, { props: {
+      document, strict: true, resolveAppGameLink: (item: { id: number }, kind: string) => '/' + kind + '/' + item.id,
+    } })]) })
+    const html = await createRenderer().renderToString(app)
+    expect(html).toContain('View Game')
+    expect(html).toContain('href="/game/0"')
+    expect(html).toContain('src="/override.jpg"')
+    expect(html).not.toContain('/first.jpg')
+  })
   it('renders question images before the title without browser globals', async () => {
     const q = question('with-image')
     q.attrs.image = { src: '/question.png', alt: 'Question image', width: 800, height: 400 }

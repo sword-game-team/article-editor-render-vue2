@@ -1,3 +1,5 @@
+@import './life-guide.css';
+
 :root {
   --acp-color-text: inherit;
   --acp-color-muted: #667085;

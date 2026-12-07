@@ -513,6 +513,57 @@
         "element": "app-game-card",
         "action": "Below the item details, render a link when the host resolves a URL from attrs.item and attrs.kind. Resolve at render time. An absent item or URL omits the link."
       }
+    },
+    {
+      "type": "lifeGuide",
+      "description": "Reader-interactive life guide. Its kind is the business component ID.",
+      "attributes": [
+        {
+          "name": "kind",
+          "type": "string",
+          "required": true,
+          "allowedValues": [
+            "try_it_yourself",
+            "visual_guide",
+            "method_comparison",
+            "our_tests",
+            "interactive_checklist",
+            "practical_tips"
+          ]
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "intro",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "sources",
+          "type": "array",
+          "required": true,
+          "description": "Editorial references with publisher, title, reference and supports."
+        },
+        {
+          "name": "data",
+          "type": "object",
+          "required": true,
+          "description": "Kind-specific author content. See documentSchema.definitions.lifeGuide."
+        },
+        {
+          "name": "labels",
+          "type": "object",
+          "required": false,
+          "description": "Per-instance text overrides. Allowed keys and their English defaults are listed for each kind in the document schema."
+        }
+      ],
+      "render": {
+        "mode": "component",
+        "element": "life-guide"
+      }
     }
   ],
   "marks": [
@@ -706,7 +757,13 @@
             "articleButton",
             "resourceQuestion",
             "app",
-            "game"
+            "game",
+            "try_it_yourself",
+            "visual_guide",
+            "method_comparison",
+            "our_tests",
+            "interactive_checklist",
+            "practical_tips"
           ]
         },
         "deprecated": true,
@@ -722,7 +779,13 @@
             "articleButton",
             "resourceQuestion",
             "app",
-            "game"
+            "game",
+            "try_it_yourself",
+            "visual_guide",
+            "method_comparison",
+            "our_tests",
+            "interactive_checklist",
+            "practical_tips"
           ]
         },
         "description": "Derived from content in depth-first, first-appearance order. Each business component ID occurs once. Exports include an empty array when none are used. Older documents may omit this field."
@@ -763,6 +826,9 @@
           },
           {
             "$ref": "#/definitions/appGameCard"
+          },
+          {
+            "$ref": "#/definitions/lifeGuide"
           }
         ]
       },
@@ -1462,6 +1528,882 @@
           }
         }
       },
+      "lifeGuide": {
+        "$id": "urn:article-content-protocol:life-guide:v1",
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "const": "lifeGuide"
+          },
+          "attrs": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "try_it_yourself"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "intro": {
+                    "type": "string"
+                  },
+                  "sources": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "publisher": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "reference": {
+                          "type": "string"
+                        },
+                        "supports": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "publisher",
+                        "title",
+                        "reference",
+                        "supports"
+                      ]
+                    }
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "question": {
+                        "type": "string"
+                      },
+                      "uncertain": {
+                        "type": "string"
+                      },
+                      "options": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "label": {
+                              "type": "string"
+                            },
+                            "condition": {
+                              "type": "string"
+                            },
+                            "nextStep": {
+                              "type": "string"
+                            },
+                            "stop": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "label",
+                            "condition",
+                            "nextStep",
+                            "stop"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "question",
+                      "uncertain",
+                      "options"
+                    ]
+                  },
+                  "labels": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "componentName": {
+                        "type": "string",
+                        "default": "Try It Yourself"
+                      },
+                      "sources": {
+                        "type": "string",
+                        "default": "Sources"
+                      },
+                      "condition": {
+                        "type": "string",
+                        "default": "When this applies"
+                      },
+                      "nextStep": {
+                        "type": "string",
+                        "default": "Next step"
+                      },
+                      "stop": {
+                        "type": "string",
+                        "default": "When to stop"
+                      },
+                      "uncertainHeading": {
+                        "type": "string",
+                        "default": "If you are unsure"
+                      },
+                      "optionFallback": {
+                        "type": "string",
+                        "default": "Observation {index}"
+                      },
+                      "uncertainButton": {
+                        "type": "string",
+                        "default": "I’m not sure"
+                      },
+                      "confirmButton": {
+                        "type": "string",
+                        "default": "This applies"
+                      },
+                      "declineButton": {
+                        "type": "string",
+                        "default": "Does not apply / unsure"
+                      },
+                      "restartButton": {
+                        "type": "string",
+                        "default": "Choose again"
+                      },
+                      "uncertainFallback": {
+                        "type": "string",
+                        "default": "There is not enough information to tell. You can choose another observation."
+                      }
+                    },
+                    "required": []
+                  }
+                },
+                "required": [
+                  "kind",
+                  "title",
+                  "intro",
+                  "sources",
+                  "data"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "visual_guide"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "intro": {
+                    "type": "string"
+                  },
+                  "sources": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "publisher": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "reference": {
+                          "type": "string"
+                        },
+                        "supports": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "publisher",
+                        "title",
+                        "reference",
+                        "supports"
+                      ]
+                    }
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "image": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "src": {
+                            "type": "string"
+                          },
+                          "alt": {
+                            "type": "string"
+                          },
+                          "type": {
+                            "enum": [
+                              "photo",
+                              "diagram"
+                            ]
+                          },
+                          "credit": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "src",
+                          "alt",
+                          "type",
+                          "credit"
+                        ]
+                      },
+                      "points": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "x": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 100
+                            },
+                            "y": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 100
+                            },
+                            "label": {
+                              "type": "string"
+                            },
+                            "detail": {
+                              "type": "string"
+                            },
+                            "limit": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "x",
+                            "y",
+                            "label",
+                            "detail",
+                            "limit"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "image",
+                      "points"
+                    ]
+                  },
+                  "labels": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "componentName": {
+                        "type": "string",
+                        "default": "Visual Guide"
+                      },
+                      "sources": {
+                        "type": "string",
+                        "default": "Sources"
+                      },
+                      "pointLabel": {
+                        "type": "string",
+                        "default": "Point {index}: {label}"
+                      },
+                      "pointGroup": {
+                        "type": "string",
+                        "default": "Choose a point on the image"
+                      },
+                      "diagram": {
+                        "type": "string",
+                        "default": "Diagram"
+                      },
+                      "photo": {
+                        "type": "string",
+                        "default": "Photo"
+                      },
+                      "limit": {
+                        "type": "string",
+                        "default": "Limitations"
+                      }
+                    },
+                    "required": []
+                  }
+                },
+                "required": [
+                  "kind",
+                  "title",
+                  "intro",
+                  "sources",
+                  "data"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "method_comparison"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "intro": {
+                    "type": "string"
+                  },
+                  "sources": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "publisher": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "reference": {
+                          "type": "string"
+                        },
+                        "supports": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "publisher",
+                        "title",
+                        "reference",
+                        "supports"
+                      ]
+                    }
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "dimensions": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "methods": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "values": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "values"
+                          ]
+                        }
+                      },
+                      "recommendation": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "dimensions",
+                      "methods",
+                      "recommendation"
+                    ]
+                  },
+                  "labels": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "componentName": {
+                        "type": "string",
+                        "default": "Method Comparison"
+                      },
+                      "sources": {
+                        "type": "string",
+                        "default": "Sources"
+                      },
+                      "dimension": {
+                        "type": "string",
+                        "default": "Comparison criteria"
+                      },
+                      "allDimensions": {
+                        "type": "string",
+                        "default": "All criteria"
+                      },
+                      "recommendation": {
+                        "type": "string",
+                        "default": "Recommendation"
+                      },
+                      "emptyValue": {
+                        "type": "string",
+                        "default": "—"
+                      }
+                    },
+                    "required": []
+                  }
+                },
+                "required": [
+                  "kind",
+                  "title",
+                  "intro",
+                  "sources",
+                  "data"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "our_tests"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "intro": {
+                    "type": "string"
+                  },
+                  "sources": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "publisher": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "reference": {
+                          "type": "string"
+                        },
+                        "supports": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "publisher",
+                        "title",
+                        "reference",
+                        "supports"
+                      ]
+                    }
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "baseline": {
+                        "type": "string"
+                      },
+                      "variable": {
+                        "type": "string"
+                      },
+                      "conditions": {
+                        "type": "string"
+                      },
+                      "repetitions": {
+                        "type": "string"
+                      },
+                      "result": {
+                        "type": "string"
+                      },
+                      "limits": {
+                        "type": "string"
+                      },
+                      "records": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "label": {
+                              "type": "string"
+                            },
+                            "url": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "label",
+                            "url"
+                          ]
+                        }
+                      },
+                      "photos": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "alt": {
+                              "type": "string"
+                            },
+                            "src": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "alt",
+                            "src"
+                          ]
+                        }
+                      },
+                      "verified": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "baseline",
+                      "variable",
+                      "conditions",
+                      "repetitions",
+                      "result",
+                      "limits",
+                      "records",
+                      "photos",
+                      "verified"
+                    ]
+                  },
+                  "labels": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "componentName": {
+                        "type": "string",
+                        "default": "Our Tests"
+                      },
+                      "sources": {
+                        "type": "string",
+                        "default": "Sources"
+                      },
+                      "result": {
+                        "type": "string",
+                        "default": "Results"
+                      },
+                      "limits": {
+                        "type": "string",
+                        "default": "Scope and limitations"
+                      },
+                      "method": {
+                        "type": "string",
+                        "default": "How we tested"
+                      },
+                      "baseline": {
+                        "type": "string",
+                        "default": "Baseline"
+                      },
+                      "variable": {
+                        "type": "string",
+                        "default": "Variable"
+                      },
+                      "conditions": {
+                        "type": "string",
+                        "default": "Test conditions"
+                      },
+                      "repetitions": {
+                        "type": "string",
+                        "default": "Repetitions"
+                      },
+                      "evidence": {
+                        "type": "string",
+                        "default": "Original records and photos"
+                      }
+                    },
+                    "required": []
+                  }
+                },
+                "required": [
+                  "kind",
+                  "title",
+                  "intro",
+                  "sources",
+                  "data"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "interactive_checklist"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "intro": {
+                    "type": "string"
+                  },
+                  "sources": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "publisher": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "reference": {
+                          "type": "string"
+                        },
+                        "supports": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "publisher",
+                        "title",
+                        "reference",
+                        "supports"
+                      ]
+                    }
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "groups": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "title": {
+                              "type": "string"
+                            },
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "properties": {
+                                  "label": {
+                                    "type": "string"
+                                  },
+                                  "criterion": {
+                                    "type": "string"
+                                  },
+                                  "exception": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "label",
+                                  "criterion",
+                                  "exception"
+                                ]
+                              }
+                            }
+                          },
+                          "required": [
+                            "title",
+                            "items"
+                          ]
+                        }
+                      },
+                      "stop": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "groups",
+                      "stop"
+                    ]
+                  },
+                  "labels": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "componentName": {
+                        "type": "string",
+                        "default": "Interactive Checklist"
+                      },
+                      "sources": {
+                        "type": "string",
+                        "default": "Sources"
+                      },
+                      "stop": {
+                        "type": "string",
+                        "default": "When to stop"
+                      },
+                      "criterion": {
+                        "type": "string",
+                        "default": "Completion criteria"
+                      },
+                      "exception": {
+                        "type": "string",
+                        "default": "Exceptions"
+                      },
+                      "progress": {
+                        "type": "string",
+                        "default": "Checked {checked} / {total}"
+                      },
+                      "reset": {
+                        "type": "string",
+                        "default": "Reset"
+                      }
+                    },
+                    "required": []
+                  }
+                },
+                "required": [
+                  "kind",
+                  "title",
+                  "intro",
+                  "sources",
+                  "data"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "practical_tips"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "intro": {
+                    "type": "string"
+                  },
+                  "sources": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "publisher": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "reference": {
+                          "type": "string"
+                        },
+                        "supports": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "publisher",
+                        "title",
+                        "reference",
+                        "supports"
+                      ]
+                    }
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "tips": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "action": {
+                              "type": "string"
+                            },
+                            "when": {
+                              "type": "string"
+                            },
+                            "limit": {
+                              "type": "string"
+                            },
+                            "steps": {
+                              "type": "string"
+                            },
+                            "alternative": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "action",
+                            "when",
+                            "limit",
+                            "steps",
+                            "alternative"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "tips"
+                    ]
+                  },
+                  "labels": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "componentName": {
+                        "type": "string",
+                        "default": "Practical Tips"
+                      },
+                      "sources": {
+                        "type": "string",
+                        "default": "Sources"
+                      },
+                      "when": {
+                        "type": "string",
+                        "default": "When to use it"
+                      },
+                      "limit": {
+                        "type": "string",
+                        "default": "Limitations"
+                      },
+                      "steps": {
+                        "type": "string",
+                        "default": "Steps"
+                      },
+                      "alternative": {
+                        "type": "string",
+                        "default": "Alternative"
+                      },
+                      "details": {
+                        "type": "string",
+                        "default": "Steps and alternatives"
+                      }
+                    },
+                    "required": []
+                  }
+                },
+                "required": [
+                  "kind",
+                  "title",
+                  "intro",
+                  "sources",
+                  "data"
+                ]
+              }
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "attrs"
+        ]
+      },
       "resourceQuestion": {
         "$id": "urn:article-content-protocol:resource-question:v1",
         "type": "object",
@@ -1639,6 +2581,36 @@
       "id": "game",
       "nodeType": "appGameCard",
       "kind": "game"
+    },
+    {
+      "id": "try_it_yourself",
+      "nodeType": "lifeGuide",
+      "kind": "try_it_yourself"
+    },
+    {
+      "id": "visual_guide",
+      "nodeType": "lifeGuide",
+      "kind": "visual_guide"
+    },
+    {
+      "id": "method_comparison",
+      "nodeType": "lifeGuide",
+      "kind": "method_comparison"
+    },
+    {
+      "id": "our_tests",
+      "nodeType": "lifeGuide",
+      "kind": "our_tests"
+    },
+    {
+      "id": "interactive_checklist",
+      "nodeType": "lifeGuide",
+      "kind": "interactive_checklist"
+    },
+    {
+      "id": "practical_tips",
+      "nodeType": "lifeGuide",
+      "kind": "practical_tips"
     }
   ],
   "extensions": [
@@ -1674,8 +2646,28 @@
       "id": "app-game-card",
       "version": 1,
       "schemaId": "urn:article-content-protocol:app-game-card:v1"
+    },
+    {
+      "id": "life-guide",
+      "version": 1,
+      "schemaId": "urn:article-content-protocol:life-guide:v1"
     }
   ],
+  "lifeGuideRules": {
+    "labels": "Use each nonblank labels override, otherwise use its English schema default. Format optionFallback with {index}, pointLabel with {index} and {label}, and progress with {checked} and {total}.",
+    "interactions": {
+      "try_it_yourself": "Select an observation, confirm its condition and show the corresponding next step and stop condition. Provide an uncertain outcome and a way to start over.",
+      "visual_guide": "Link numbered hotspots to their text entries. Provide a keyboard-accessible list and retain image credit, alternative text and the photo/diagram distinction.",
+      "method_comparison": "Compare all methods for the selected dimension, including on narrow screens. Keep the conditional recommendation visible.",
+      "our_tests": "Show verified results and limits first. Offer separate disclosures for the method and original records/photos.",
+      "interactive_checklist": "Show grouped tasks, completion criteria and exceptions. Track local progress and keep stop conditions visible regardless of completion.",
+      "practical_tips": "Show the action, applicable conditions and limits before the optional details and alternative."
+    },
+    "state": "Persist only authored content. Answers, active points, comparison selection, checked tasks and disclosures belong to this reading session.",
+    "positions": "Visual guide hotspot x and y are percentages (0–100) of the displayed image. Comparison method values follow the order of dimensions.",
+    "publication": "Drafts are structurally valid. Before publishing our_tests, require baseline, controlled variable, conditions, repetitions or an explanation, actual result, limitations, original record URLs, real photos and editorial verification. Incomplete or unverified tests must not display results to readers.",
+    "links": "Only navigate to HTTP(S) or relative URLs. Raster base64 data URLs are also supported for images. Treat all other content as plain text."
+  },
   "resourceQuestionRules": {
     "data": "Save the selected resourceId, title, description and options as a snapshot. Option IDs are stable strings supplied by the resource. Do not fetch on render.",
     "image": "Optional attrs.image={src,alt?,title?,width?,height?} is a snapshot from the resource or a separate upload. Render it above the title, fit width to the container and preserve aspect ratio without cropping. Omit when absent; older documents need no image. Selecting a resource replaces the image (omission clears it); uploading only replaces image, not question/bindings/gate settings.",

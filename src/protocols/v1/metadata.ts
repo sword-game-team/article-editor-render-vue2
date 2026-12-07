@@ -27,6 +27,7 @@ export const ARTICLE_CONTENT_PROTOCOL_V1 = Object.freeze({
     'text',
     'resourceQuestion',
     'appGameCard',
+    'lifeGuide',
   ]),
   markTypes: Object.freeze(['bold', 'italic', 'strike', 'underline', 'code', 'link', 'textStyle', 'highlight']),
   extensions: Object.freeze(protocol.extensions.map(extension => extension.id)),

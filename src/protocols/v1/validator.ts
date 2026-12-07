@@ -1,5 +1,5 @@
 import type { RenderIssue, ValidationResult } from '../../types.js'
-import { validateAppGameCard, validateDocumentSchema } from './schema.js'
+import { validateAppGameCard, validateDocumentSchema, validateLifeGuide } from './schema.js'
 import { sanitizeResourceQuestionImageUrl } from '../../core/resource-question-image.js'
 
 type UnknownRecord = Record<string, unknown>
@@ -15,6 +15,7 @@ const BLOCK_TYPES = new Set([
   'image',
   'articleButton',
   'appGameCard',
+  'lifeGuide',
   'table',
 ])
 
@@ -265,8 +266,10 @@ class ProtocolV1Validator {
         this.validateArticleButton(value, path)
         break
       case 'appGameCard':
-        if (!validateAppGameCard(value)) {
-          for (const error of validateAppGameCard.errors ?? []) {
+      case 'lifeGuide': {
+        const validateNode = type === 'appGameCard' ? validateAppGameCard : validateLifeGuide
+        if (!validateNode(value)) {
+          for (const error of validateNode.errors ?? []) {
             const location = path + error.instancePath
             const message = error.message ?? error.keyword
             if (error.keyword === 'required') {
@@ -279,6 +282,7 @@ class ProtocolV1Validator {
           }
         }
         break
+      }
       case 'table':
         this.validateTable(value, path)
         break

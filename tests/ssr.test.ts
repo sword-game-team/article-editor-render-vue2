@@ -1,10 +1,22 @@
 import Vue from 'vue'
 import { createRenderer } from 'vue-server-renderer'
 import { describe, expect, it } from 'vitest'
+import { article as guideArticle, guide, checklist, report } from './life-guide-fixtures'
 import ArticleContentRenderer from '../src'
 import { article, question } from './resource-fixtures'
 
 describe('server-side rendering', () => {
+  it('renders guide controls and excludes unpublished reports on the server', async () => {
+    const doc = guideArticle(
+      { type: 'blockquote', content: [guide('interactive_checklist', checklist)] },
+      guide('our_tests', { ...report, verified: false, result: 'Private draft text' }),
+    )
+    const app = new Vue({ render: h => h('main', [h(ArticleContentRenderer, { props: { document: doc, strict: true } })]) })
+    const html = await createRenderer().renderToString(app)
+    expect(html).toContain('Check the label')
+    expect(html).toContain('Checked 0 / 1')
+    expect(html).not.toContain('Private draft text')
+  })
   it('renders nested game cards with a display image override and a resolved link', async () => {
     const document = { type: 'doc', usedComponents: ['game'], content: [{ type: 'blockquote', content: [{
       type: 'appGameCard', attrs: {

@@ -1,0 +1,258 @@
+{
+  "type": "doc",
+  "used_components": [
+    "try_it_yourself",
+    "visual_guide",
+    "method_comparison",
+    "our_tests",
+    "interactive_checklist",
+    "practical_tips"
+  ],
+  "content": [
+    {
+      "type": "lifeGuide",
+      "attrs": {
+        "kind": "try_it_yourself",
+        "title": "钥匙通常放在哪里？",
+        "intro": "回想最近一次进门时放下钥匙的位置。",
+        "sources": [],
+        "data": {
+          "question": "你把钥匙放在了哪里？",
+          "options": [
+            {
+              "label": "玄关的托盘",
+              "condition": "开门时碰不到托盘，站在门内也能伸手够到。",
+              "nextStep": "下次进门时把钥匙放进托盘，再试一次能否单手取出。",
+              "stop": "如果开门会碰到托盘，请先挪开它。"
+            },
+            {
+              "label": "随身的小包",
+              "condition": "出门时通常会带同一个包。",
+              "nextStep": "选一个固定口袋，试试用手能否直接摸到钥匙。",
+              "stop": "如果钥匙会卡住拉链，就换一个口袋。"
+            }
+          ],
+          "uncertain": "下次进门时留意自己把钥匙放在哪里，再回来选择。"
+        },
+        "labels": {
+          "componentName": "引导自查",
+          "condition": "适用条件",
+          "nextStep": "下一步",
+          "stop": "何时停止",
+          "uncertainHeading": "暂时不确定",
+          "uncertainButton": "我不确定",
+          "confirmButton": "符合这个条件",
+          "declineButton": "不符合或不确定",
+          "restartButton": "重新选择"
+        }
+      }
+    },
+    {
+      "type": "lifeGuide",
+      "attrs": {
+        "kind": "visual_guide",
+        "title": "玄关架上的三个位置",
+        "intro": "选择图上的编号或图下的名称，查看对应位置。",
+        "sources": [],
+        "data": {
+          "image": {
+            "src": "/life-guide/entry-shelf.png",
+            "alt": "玄关架上从左到右放着钥匙托盘、信件架和拉链袋。",
+            "type": "diagram",
+            "credit": "Article Studio 示例插图"
+          },
+          "points": [
+            {
+              "x": 21,
+              "y": 48,
+              "label": "钥匙托盘",
+              "detail": "把散落的钥匙放在一眼就能看到的位置。",
+              "limit": "留出能单手提起钥匙圈的空间。"
+            },
+            {
+              "x": 51,
+              "y": 49,
+              "label": "信件架",
+              "detail": "把待拆的信封竖着放在中间。",
+              "limit": "太宽的信封应另放，避免折角。"
+            },
+            {
+              "x": 79,
+              "y": 47,
+              "label": "拉链袋",
+              "detail": "需要一起带走的小物件可以放在同一个袋里。",
+              "limit": "袋子应能轻松拉上。"
+            }
+          ]
+        },
+        "labels": {
+          "componentName": "标注图解",
+          "pointLabel": "第 {index} 处：{label}",
+          "pointGroup": "选择标注位置",
+          "diagram": "示意图",
+          "limit": "注意事项"
+        }
+      }
+    },
+    {
+      "type": "lifeGuide",
+      "attrs": {
+        "kind": "method_comparison",
+        "title": "托盘还是拉链袋？",
+        "intro": "切换比较维度，查看两种收纳方式的区别。",
+        "sources": [],
+        "data": {
+          "dimensions": [
+            "进门时",
+            "出门时",
+            "占用空间"
+          ],
+          "methods": [
+            {
+              "name": "敞口托盘",
+              "values": [
+                "放下就能看见钥匙",
+                "托盘留在玄关",
+                "需要一块平整台面"
+              ]
+            },
+            {
+              "name": "拉链袋",
+              "values": [
+                "需要先打开拉链",
+                "可以整袋带走",
+                "需要在包内留出空间"
+              ]
+            }
+          ],
+          "recommendation": "钥匙固定放在同一扇门边时，可用托盘。小物件经常随身换包时，可用拉链袋。"
+        },
+        "labels": {
+          "componentName": "方法对照",
+          "dimension": "比较维度",
+          "allDimensions": "全部维度",
+          "recommendation": "选择建议"
+        }
+      }
+    },
+    {
+      "type": "lifeGuide",
+      "attrs": {
+        "kind": "our_tests",
+        "title": "方形缩略图能保留整个杯碟吗？",
+        "intro": "在同一张咖啡照片上对照原图与居中裁剪。",
+        "sources": [
+          {
+            "publisher": "Rachel Michetti / scikit-image",
+            "title": "Coffee cup at Pikolo Espresso Bar",
+            "reference": "https://scikit-image.org/docs/0.23.x/api/skimage.data.html#skimage.data.coffee",
+            "supports": "原始照片尺寸、来源和 CC0 署名。本例沿用编辑器中的同图裁剪记录。"
+          }
+        ],
+        "data": {
+          "baseline": "保留 600 × 400 像素的完整原图，杯碟边缘全部可见。",
+          "variable": "完整画幅与居中裁成正方形的画幅。",
+          "conditions": "从零开始计数，裁剪取第 100 至 499 列，保留全部 400 行。两图均缩小至一半显示。",
+          "repetitions": "同一张原图和一次裁剪，相同的裁剪坐标会得到相同的像素。",
+          "result": "方形裁剪保留了杯子和勺子，但切掉了杯碟的左缘。",
+          "limits": "结论只适用于这张照片和这组坐标。",
+          "records": [
+            {
+              "label": "查看原始照片（600 × 400）",
+              "url": "https://raw.githubusercontent.com/scikit-image/scikit-image/v0.23.2/skimage/data/coffee.png"
+            }
+          ],
+          "photos": [
+            {
+              "src": "/life-guide/coffee-framing.jpg",
+              "alt": "左侧为完整画幅，右侧为方形裁剪；右图杯碟的左缘被切掉。"
+            }
+          ],
+          "verified": true
+        },
+        "labels": {
+          "componentName": "编辑部实测",
+          "result": "实测结果",
+          "limits": "适用局限",
+          "method": "测试方法",
+          "baseline": "基线",
+          "variable": "变量",
+          "conditions": "测试条件",
+          "repetitions": "重复情况",
+          "evidence": "原始记录与实拍照片",
+          "sources": "来源"
+        }
+      }
+    },
+    {
+      "type": "lifeGuide",
+      "attrs": {
+        "kind": "interactive_checklist",
+        "title": "出门前检查玄关",
+        "intro": "逐项勾选，确认钥匙摆放不影响通行。",
+        "sources": [],
+        "data": {
+          "groups": [
+            {
+              "title": "进门",
+              "items": [
+                {
+                  "label": "把门开到底",
+                  "criterion": "门扇能从架子前完全打开。",
+                  "exception": "旁边挂着包时，也要检查提手。"
+                }
+              ]
+            },
+            {
+              "title": "出门",
+              "items": [
+                {
+                  "label": "单手拿起钥匙",
+                  "criterion": "不用先挪开信件或袋子。",
+                  "exception": "双手都被占用时，先放稳手上的物品。"
+                }
+              ]
+            }
+          ],
+          "stop": "如果通道受阻，先清空门口再继续。"
+        },
+        "labels": {
+          "componentName": "交互核对清单",
+          "stop": "何时停止",
+          "criterion": "完成标准",
+          "exception": "例外情况",
+          "progress": "已完成 {checked} / {total} 项",
+          "reset": "重置"
+        }
+      }
+    },
+    {
+      "type": "lifeGuide",
+      "attrs": {
+        "kind": "practical_tips",
+        "title": "给玄关留一小块空位",
+        "intro": "",
+        "sources": [],
+        "data": {
+          "tips": [
+            {
+              "action": "在托盘旁留出一掌宽的位置。",
+              "when": "进门时经常一手拎着东西。",
+              "limit": "只使用开门后仍然空出的台面。",
+              "steps": "按平常方式放下包，再把托盘移到空着的手可以够到的位置。",
+              "alternative": "台面较窄时，只放钥匙托盘，把包放到另一处。"
+            }
+          ]
+        },
+        "labels": {
+          "componentName": "实用技巧",
+          "when": "适用条件",
+          "limit": "限制",
+          "details": "查看步骤与替代方案",
+          "steps": "操作步骤",
+          "alternative": "替代方案"
+        }
+      }
+    }
+  ]
+}

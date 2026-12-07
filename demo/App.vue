@@ -210,6 +210,7 @@ export default Vue.extend({
       <a href="/?demo=resource-question">打开异步解锁、拒绝和取消示例</a>
       · <a v-if="cardDemo" href="/">返回文章 Demo</a>
       <a v-else href="/?demo=app-game-card">打开应用与游戏卡片 Demo</a>
+      · <a href="/?demo=life-guide">打开生活指南 Demo</a>
     </header>
 
     <div class="demo-layout">

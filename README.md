@@ -403,6 +403,23 @@ function handleArticleButtonClick(payload: ArticleButtonClickPayload): void {
 }
 ```
 
+## 生活指南
+
+把编辑器输出的文章传给 `ArticleContentRenderer` 即可。六种组件的节点类型都是 `lifeGuide`，`attrs.kind` 与 `used_components` 中的标识一致。每个节点包含 `title`、`intro`、`sources` 和该类型的 `data`。`labels` 可逐项覆盖界面文案，空白项使用协议中的英文默认值。
+
+| 组件 | `attrs.kind` | 阅读时可以做什么 |
+| --- | --- | --- |
+| 引导自查 | `try_it_yourself` | 选择观察结果、确认条件，查看下一步和停止条件，也可以重选。 |
+| 标注图解 | `visual_guide` | 点击图片热点，或用键盘从列表选择对应说明。 |
+| 方法对照 | `method_comparison` | 按维度比较各方法，同时查看适用建议。 |
+| 编辑部实测 | `our_tests` | 阅读已核实的结果和局限，分别展开测试方法及原始记录与照片。 |
+| 交互核对清单 | `interactive_checklist` | 逐项勾选、查看进度或重置，随时可见停止条件。 |
+| 实用技巧 | `practical_tips` | 查看行动、适用条件和限制，按需展开步骤与替代方案。 |
+
+选择和勾选只保存在当前阅读实例中。缺少有效证据、必要说明或编辑核实的实测草稿可以保存，读者端会隐藏该卡片。
+
+运行 `npm run dev` 后打开 `/?demo=life-guide`，可操作全部六种示例。[完整文章 JSON](examples/life-guide.json)
+
 ## 应用与游戏卡片
 
 `appGameCard` 使用文章中保存的条目快照。每张卡片从 `attrs.labels.rating`、`version`、`developer` 读取三项标签，从 `attrs.item` 的同名字段读取对应的值。某个标签缺省时，依次使用宿主的 `appGameCardLabels` 和协议默认值 `Rating`、`Version`、`Developer`。展示图优先使用 `attrs.displayImage`，其次使用 `item.banner` 按英文逗号分隔后的首个非空地址。[卡片 JSON 示例](examples/app-game-card.json)

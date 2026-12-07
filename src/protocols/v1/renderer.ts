@@ -14,7 +14,9 @@ import { replaceImageBaseUrl, sanitizeUrl, secureRel } from '../../core/url.js'
 import { sanitizeResourceQuestionImageUrl } from '../../core/resource-question-image.js'
 import type { RenderContext, ResolvedCustomSlot } from '../types.js'
 import { renderAppGameCard } from './app-game-card.js'
-import { validateAppGameCard } from './schema.js'
+import { validateAppGameCard, validateLifeGuide } from './schema.js'
+import LifeGuide from '../../components/LifeGuide.vue'
+import { canPublishLifeGuideTest } from '../../core/life-guide.js'
 
 type UnknownRecord = Record<string, unknown>
 type RenderedChild = VNode | string
@@ -30,6 +32,7 @@ const BLOCK_TYPES = new Set([
   'image',
   'articleButton',
   'appGameCard',
+  'lifeGuide',
   'table',
 ])
 
@@ -554,6 +557,15 @@ function renderBlock(value: unknown, path: string, context: RenderContext): Rend
       return renderArticleButton(value, path, context)
     case 'appGameCard':
       return validateAppGameCard(value) ? renderAppGameCard(value, path, context) : null
+    case 'lifeGuide': {
+      if (!validateLifeGuide(value)) return null
+      const guide = value.attrs
+      if (guide.kind === 'our_tests' && !canPublishLifeGuideTest(guide.data, context.imageBaseUrl)) return null
+      return context.createElement(LifeGuide, {
+        key: JSON.stringify([context.navigation.options.articleKey, path, guide.kind]),
+        props: { guide, imageBaseUrl: context.imageBaseUrl, documentIdentity: context.navigation.options.document },
+      })
+    }
     case 'table': {
       const rows = arrayValue(value.content)
         .map((row, index) => renderTableRow(row, childPath(path, 'content', index), context))
